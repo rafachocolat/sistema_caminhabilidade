@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}{{ ponto.nome }} · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+    <article class="prototype-card">
+      <div class="card-handle" aria-hidden="true"></div>
+
+      <div class="form-header-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span class="step-badge" style="background:#0D4739; font-size:0.75rem;">
+            {{ ponto.get_categoria_display }}
+          </span>
+          <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Verificado</span>
+        </div>
+
+        <h1 class="form-title">{{ ponto.nome }}</h1>
+        <p class="form-desc">{{ ponto.endereco_referencia|default:"Local no mapa" }}</p>
+      </div>
+
+      {% if ponto.descricao %}
+        <div style="background:var(--bg-main); border-radius:var(--radius-md); padding:14px; margin-bottom:18px;">
+          <strong style="display:block; font-size:0.85rem; color:var(--text-dark); margin-bottom:4px;">Detalhes e Recursos:</strong>
+          <p style="font-size:0.9rem; color:var(--text-muted);">{{ ponto.descricao }}</p>
+        </div>
+      {% endif %}
+
+      <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:20px;">
+        <p>📍 Coordenadas: {{ ponto.latitude }}, {{ ponto.longitude }}</p>
+        <p>Cadastrado em: {{ ponto.criado_em|date:"d/m/Y" }}</p>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <a href="{% url 'mapas:trajeto' %}?destino={{ ponto.nome|urlencode }}" class="btn-primary btn-sm" style="flex:1; text-decoration:none;">
+          Planejar Rota até Aqui
+        </a>
+        <a href="{% url 'pontos_apoio:lista' %}" class="btn-secondary btn-sm" style="flex:1; text-decoration:none;">
+          Voltar à Lista
+        </a>
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock %}

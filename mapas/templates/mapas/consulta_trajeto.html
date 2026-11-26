@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Consulta de Trajetos a Pé · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+    <section class="prototype-card" aria-labelledby="trajeto-heading">
+      <div class="card-handle" aria-hidden="true"></div>
+
+      <div class="form-header-box">
+        <span class="form-tag">PLANEJAMENTO DE ROTA</span>
+        <h1 id="trajeto-heading" class="form-title">Consultar Trajeto a Pé</h1>
+        <p class="form-desc">Pesquise rotas com filtros de acessibilidade e alertas da comunidade ao longo do caminho.</p>
+      </div>
+
+      <!-- Formulário de Busca de Trajeto -->
+      <form method="get" action="{% url 'mapas:trajeto' %}">
+        <div class="form-group">
+          <label for="id_origem">{{ form.origem.label }}</label>
+          <div class="input-with-icon">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            {{ form.origem }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="id_destino">{{ form.destino.label }}</label>
+          <div class="input-with-icon">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            {{ form.destino }}
+          </div>
+        </div>
+
+        <fieldset class="form-group" style="border:none;">
+          <legend style="font-weight:700; font-size:0.9rem; color:var(--text-dark); margin-bottom:8px;">Filtros de Acessibilidade</legend>
+
+          <label class="checkbox-card">
+            {{ form.evitar_degraus }}
+            <span>Evitar degraus e desníveis</span>
+          </label>
+
+          <label class="checkbox-card">
+            {{ form.exigir_rampas }}
+            <span>Exigir rampas de acessibilidade</span>
+          </label>
+
+          <label class="checkbox-card">
+            {{ form.evitar_obstaculos }}
+            <span>Evitar obstáculos na calçada</span>
+          </label>
+
+          <label class="checkbox-card">
+            {{ form.exibir_locais_descanso }}
+            <span>Incluir pontos de descanso e sombra</span>
+          </label>
+        </fieldset>
+
+        <button type="submit" class="btn-primary">Calcular Trajeto Acessível</button>
+      </form>
+
+      <!-- Resultados do Trajeto -->
+      {% if resultado %}
+        <div style="margin-top:28px; border-top:1px solid var(--border-color); padding-top:20px;">
+          <h2 style="font-size:1.25rem; font-weight:700; color:var(--text-dark); margin-bottom:12px;">Alternativas Encontradas</h2>
+
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            {% for alt in resultado.alternativas %}
+              <div style="border:1.5px solid var(--border-color); border-radius:var(--radius-md); padding:16px; background:#fff; box-shadow:var(--shadow-sm);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <strong style="color:var(--primary); font-size:1rem;">{{ alt.nome }}</strong>
+                  <span class="step-badge" style="font-size:0.7rem; background:{% if alt.nivel_acessibilidade == 'Alto' %}#0D4739{% else %}#B45309{% endif %};">
+                    Acessibilidade {{ alt.nivel_acessibilidade }}
+                  </span>
+                </div>
+
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;">{{ alt.descricao }}</p>
+                <div style="display:flex; gap:16px; font-size:0.85rem; font-weight:700; color:var(--text-dark); margin-bottom:12px;">
+                  <span>📏 Distância: {{ alt.distancia }}</span>
+                  <span>⏱️ Tempo: {{ alt.tempo_estimado }}</span>
+                </div>
+
+                <div style="background:var(--bg-main); padding:10px 14px; border-radius:var(--radius-sm); font-size:0.85rem;">
+                  <strong style="display:block; margin-bottom:4px; color:var(--text-dark);">Passo a passo:</strong>
+                  <ul style="padding-left:18px; color:var(--text-muted);">
+                    {% for passo in alt.passos %}
+                      <li>{{ passo }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- Limitações do Sistema de Caminhabilidade (Conforme Requisito RF005) -->
+          <div class="privacy-banner" style="margin-top:20px;">
+            <div class="privacy-text">
+              <strong>Nota sobre acessibilidade:</strong>
+              <ul style="padding-left:16px; margin-top:4px;">
+                {% for lim in resultado.limitacoes %}
+                  <li>{{ lim }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Início · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+
+    <!-- Barra de Saudação e Clima (conforme Imagem 4 do protótipo) -->
+    <div class="home-greeting-bar">
+      <div>
+        <span class="greeting-subtitle">Olá, {{ user.nome_completo|default:"Visitante" }}</span>
+        <h1 class="greeting-title">Para onde vamos?</h1>
+      </div>
+      <div class="weather-badge" aria-label="Condição climática atual">
+        <span>☀️</span>
+        <span>24° · sem chuva</span>
+      </div>
+    </div>
+
+    <!-- Widget Interativo do Mapa com Rota Traçada e Marcadores -->
+    <div class="map-widget-container">
+      <div id="mapa-leaflet" data-marcadores="{{ marcadores|safe|escapejs }}" aria-label="Mapa interativo de acessibilidade e alertas"></div>
+
+      <!-- Card Flutuante de Busca sobre o Mapa (Figma Imagem 4) -->
+      <a href="{% url 'mapas:trajeto' %}" class="map-floating-search" aria-label="Buscar trajeto para onde você quer ir">
+        <div class="floating-search-left">
+          <div class="floating-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:20px; height:20px;">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <small>Escolha um destino</small>
+            <strong>Para onde você quer ir?</strong>
+          </div>
+        </div>
+        <span class="floating-search-arrow" aria-hidden="true">&rsaquo;</span>
+      </a>
+    </div>
+
+    <!-- Ações Rápidas -->
+    <div style="display:flex; gap:10px; margin-bottom: 20px;">
+      <button type="button" id="btn-localizacao-usuario" class="btn-secondary btn-sm" style="flex:1;">
+        📍 Minha Localização
+      </button>
+      <a href="{% url 'alertas:criar' %}" class="btn-primary btn-sm" style="flex:1; text-decoration:none;">
+        + Novo Alerta
+      </a>
+    </div>
+
+    <!-- Seção Perto de Você: Alertas de Acessibilidade (Figma Imagem 4) -->
+    <section aria-labelledby="section-alertas-title">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">PERTO DE VOCÊ</span>
+          <h2 id="section-alertas-title" class="section-title">Alertas de acessibilidade</h2>
+        </div>
+        <a href="{% url 'alertas:lista' %}" class="section-link">Ver todos</a>
+      </div>
+
+      <div class="alert-cards-list">
+        {% if alertas_perto %}
+          {% for alerta in alertas_perto %}
+            <a href="{% url 'alertas:detalhe' alerta.id %}" class="alert-item-card">
+              <div class="alert-item-left">
+                <!-- Ícones customizados conforme o tipo -->
+                <div class="alert-icon-square {% if alerta.tipo == 'BURACO' or alerta.tipo == 'AUSENCIA_RAMPA' %}danger{% elif alerta.tipo == 'CALCADA_QUEBRADA' or alerta.tipo == 'DEGRAU' %}warning{% else %}success{% endif %}" aria-hidden="true">
+                  {% if alerta.tipo == 'BURACO' or alerta.tipo == 'CALCADA_QUEBRADA' %}
+                    <!-- Ícone de Atenção / Manutenção -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:22px; height:22px;">
+                      <polyline points="2 12 7 12 10 7 14 17 17 12 22 12"></polyline>
+                    </svg>
+                  {% elif alerta.tipo == 'AUSENCIA_RAMPA' or alerta.tipo == 'DEGRAU' %}
+                    <!-- Ícone Rampa / Degrau -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:22px; height:22px;">
+                      <path d="M4 20h16L12 4z"></path>
+                    </svg>
+                  {% else %}
+                    <!-- Ícone de Obstáculo Geral -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:22px; height:22px;">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="8" x2="12" y2="12"></line>
+                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                  {% endif %}
+                </div>
+                <div class="alert-item-info">
+                  <h4>{{ alerta.get_tipo_display }}</h4>
+                  <p>{{ alerta.endereco_referencia|default:"Ponto marcado na calçada" }}</p>
+                  <span class="alert-status-note {% if alerta.situacao == 'ATIVO' %}amber{% else %}green{% endif %}">
+                    {{ alerta.get_situacao_display }} · {{ alerta.idade_formatada }}
+                  </span>
+                </div>
+              </div>
+              <span class="alert-item-arrow" aria-hidden="true">&rsaquo;</span>
+            </a>
+          {% endfor %}
+        {% else %}
+          <!-- Mockup padrão caso o banco ainda esteja vazio -->
+          <div class="alert-item-card">
+            <div class="alert-item-left">
+              <div class="alert-icon-square warning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:22px; height:22px;">
+                  <polyline points="2 12 7 12 10 7 14 17 17 12 22 12"></polyline>
+                </svg>
+              </div>
+              <div class="alert-item-info">
+                <h4>Calçada em manutenção</h4>
+                <p>Rua das Acácias · a 180 m</p>
+                <span class="alert-status-note amber">Desvio acessível disponível</span>
+              </div>
+            </div>
+            <span class="alert-item-arrow" aria-hidden="true">&rsaquo;</span>
+          </div>
+
+          <div class="alert-item-card">
+            <div class="alert-item-left">
+              <div class="alert-icon-square success">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:22px; height:22px;">
+                  <path d="M4 20h16L12 4z"></path>
+                </svg>
+              </div>
+              <div class="alert-item-info">
+                <h4>Rampa de acesso livre</h4>
+                <p>Av. Central · a 320 m</p>
+                <span class="alert-status-note green">Verificado há 20 minutos</span>
+              </div>
+            </div>
+            <span class="alert-item-arrow" aria-hidden="true">&rsaquo;</span>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}

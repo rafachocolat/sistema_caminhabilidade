@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="description" content="Sistema de Caminhabilidade - Rotas e calçadas mais acessíveis para todos.">
+  <title>{% block title %}Sistema de Caminhabilidade{% endblock %}</title>
+
+  <!-- Folha de estilo do projeto com design e cores do protótipo -->
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+
+  <!-- Leaflet Map CSS para visualização de rotas e alertas -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- Cabeçalho da Aplicação -->
+  <header class="app-header">
+    <div class="container header-content">
+      <a href="{% url 'mapas:geral' %}" class="brand-link" aria-label="Ir para a página inicial do Sistema de Caminhabilidade">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Ícone de Acessibilidade / Pedestre -->
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">Caminhabilidade</span>
+          <span class="brand-subtitle" style="display:block;">Rotas mais acessíveis para todos</span>
+        </div>
+      </a>
+
+      <!-- Menu Desktop -->
+      <nav aria-label="Navegação Principal" class="desktop-nav">
+        <ul class="nav-links">
+          <li><a href="{% url 'mapas:geral' %}" class="nav-link">Início</a></li>
+          <li><a href="{% url 'mapas:trajeto' %}" class="nav-link">Rotas</a></li>
+          <li><a href="{% url 'alertas:lista' %}" class="nav-link">Alertas</a></li>
+          <li><a href="{% url 'pontos_apoio:lista' %}" class="nav-link">Pontos de Apoio</a></li>
+
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'grupos:lista' %}" class="nav-link">Grupos</a></li>
+            <li><a href="{% url 'contas:locais_listar' %}" class="nav-link">Meus Locais</a></li>
+            <li><a href="{% url 'contas:perfil' %}" class="nav-link">Perfil</a></li>
+            <li class="user-profile-badge">
+              <span class="avatar-circle" title="{{ user.nome_completo|default:user.email }}">
+                {{ user.nome_completo|default:user.email|slice:":1"|upper }}
+              </span>
+              <form action="{% url 'contas:sair' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="nav-link" style="background:none; border:none; cursor:pointer;">Sair</button>
+              </form>
+            </li>
+          {% else %}
+            <li><a href="{% url 'contas:entrar' %}" class="nav-link">Entrar</a></li>
+            <li><a href="{% url 'contas:cadastro' %}" class="btn-primary btn-sm" style="color:#fff; text-decoration:none;">Criar conta</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main id="conteudo-principal" class="container" style="padding-top: 20px; padding-bottom: 24px;">
+    <!-- Mensagens do Django -->
+    {% if messages %}
+      <div class="messages-container" role="region" aria-label="Mensagens de notificação">
+        {% for message in messages %}
+          <div class="message-box {{ message.tags }}" role="alert">
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Barra de Navegação Inferior (Mobile - conforme tela 4 do protótipo) -->
+  <nav class="bottom-nav" aria-label="Navegação Móvel">
+    <a href="{% url 'mapas:geral' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'geral' %}active{% endif %}">
+      <!-- Ícone Mapa / Início -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+        <circle cx="12" cy="10" r="3"></circle>
+      </svg>
+      <span>Início</span>
+    </a>
+
+    <a href="{% url 'mapas:trajeto' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'trajeto' %}active{% endif %}">
+      <!-- Ícone Rotas -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="19" r="3"></circle>
+        <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+        <circle cx="18" cy="5" r="3"></circle>
+      </svg>
+      <span>Rotas</span>
+    </a>
+
+    <a href="{% url 'alertas:lista' %}" class="bottom-nav-item {% if 'alertas' in request.path %}active{% endif %}">
+      <!-- Ícone Alertas -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span>Alertas</span>
+    </a>
+
+    <a href="{% if user.is_authenticated %}{% url 'contas:perfil' %}{% else %}{% url 'contas:entrar' %}{% endif %}" class="bottom-nav-item {% if 'contas' in request.path %}active{% endif %}">
+      <!-- Ícone Perfil -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span>Perfil</span>
+    </a>
+  </nav>
+
+  <!-- Leaflet Map JS com verificação -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="{% static 'js/mapa.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Pontos de Apoio · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+    <div class="prototype-card">
+      <div class="card-handle" aria-hidden="true"></div>
+
+      <div class="form-header-box" style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <span class="form-tag">INFRAESTRUTURA</span>
+          <h1 class="form-title">Pontos de Apoio</h1>
+          <p class="form-desc">Bancos, áreas com sombra, bebedouros e banheiros públicos acessíveis.</p>
+        </div>
+        <a href="{% url 'pontos_apoio:criar' %}" class="btn-primary btn-sm" style="width:auto; padding:8px 14px; text-decoration:none;">+ Novo</a>
+      </div>
+
+      <!-- Filtro por Categoria -->
+      <form method="get" action="{% url 'pontos_apoio:lista' %}" style="margin-bottom:20px;">
+        <div class="form-group">
+          <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar por praça, rua ou local..." class="form-input no-icon">
+        </div>
+        <div class="form-group">
+          <select name="categoria" class="form-select" onchange="this.form.submit()">
+            <option value="">Todas as categorias</option>
+            {% for key, val in categorias %}
+              <option value="{{ key }}" {% if categoria_selecionada == key %}selected{% endif %}>{{ val }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+
+      <!-- Lista de Pontos -->
+      <div class="alert-cards-list">
+        {% if pontos %}
+          {% for ponto in pontos %}
+            <a href="{% url 'pontos_apoio:detalhe' ponto.id %}" class="alert-item-card">
+              <div class="alert-item-left">
+                <div class="alert-icon-square success">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:22px; height:22px;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 6v6l4 2"></path>
+                  </svg>
+                </div>
+                <div class="alert-item-info">
+                  <h4>{{ ponto.nome }}</h4>
+                  <p>{{ ponto.endereco_referencia|default:"Local no mapa" }}</p>
+                  <span class="alert-status-note green">
+                    {{ ponto.get_categoria_display }} · Verificado
+                  </span>
+                </div>
+              </div>
+              <span class="alert-item-arrow">&rsaquo;</span>
+            </a>
+          {% endfor %}
+        {% else %}
+          <div style="text-align:center; padding:32px 0; color:var(--text-muted);">
+            <p>Nenhum ponto de apoio encontrado.</p>
+            <a href="{% url 'pontos_apoio:criar' %}" class="btn-primary btn-sm" style="display:inline-flex; width:auto; margin-top:12px;">Cadastrar Ponto de Apoio</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}{{ grupo.nome }} · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+    <div class="prototype-card">
+      <div class="card-handle" aria-hidden="true"></div>
+
+      <div class="form-header-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span class="step-badge" style="background:#0D4739; font-size:0.75rem;">GRUPO PRIVADO</span>
+          <span style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Código: {{ grupo.codigo_acesso }}</span>
+        </div>
+        <h1 class="form-title">{{ grupo.nome }}</h1>
+        <p class="form-desc">{{ grupo.descricao|default:"Compartilhamento de localização voluntário e seguro" }}</p>
+      </div>
+
+      <!-- Compartilhamento de Localização (RF011 / RS004) -->
+      <section style="background:var(--primary-surface); border:1px solid rgba(13,71,57,0.15); border-radius:var(--radius-md); padding:16px; margin-bottom:24px;">
+        <h3 style="font-size:0.95rem; font-weight:700; color:var(--primary); margin-bottom:6px;">Compartilhamento em Tempo Real</h3>
+        <p style="font-size:0.8rem; color:var(--text-dark); margin-bottom:12px;">
+          Você pode ativar, pausar ou encerrar o envio de sua localização para este grupo a qualquer momento.
+        </p>
+        <form action="{% url 'grupos:atualizar_compartilhamento' grupo.id %}" method="post" id="form-compartilhar">
+          {% csrf_token %}
+          <div style="display:flex; gap:8px;">
+            <select name="estado" class="form-select" style="padding-left:12px;">
+              <option value="ATIVO">🟢 Ativo (Compartilhar)</option>
+              <option value="PAUSADO">🟡 Pausar</option>
+              <option value="ENCERRADO">🔴 Encerrar</option>
+            </select>
+            <input type="hidden" name="latitude" id="comp-lat" value="">
+            <input type="hidden" name="longitude" id="comp-lng" value="">
+            <button type="submit" class="btn-primary btn-sm" onclick="capturarPosicaoParaCompartilhar(event)" style="flex-shrink:0;">
+              Salvar
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Notificação Voluntária de Chegada/Saída (RF013) -->
+      <section style="background:#fff; border:1.5px solid var(--border-color); border-radius:var(--radius-md); padding:16px; margin-bottom:24px;">
+        <h3 style="font-size:0.95rem; font-weight:700; color:var(--text-dark); margin-bottom:6px;">Avisar Chegada ou Saída</h3>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+          Notifique os membros deste grupo quando chegar ou sair de um local seguro.
+        </p>
+        <form action="{% url 'grupos:notificar' grupo.id %}" method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="id_local">{{ form_notificacao.local.label }}</label>
+            {{ form_notificacao.local }}
+          </div>
+          <div class="form-group">
+            <label for="id_evento">{{ form_notificacao.evento.label }}</label>
+            {{ form_notificacao.evento }}
+          </div>
+          <button type="submit" class="btn-primary btn-sm">Enviar Notificação ao Grupo</button>
+        </form>
+      </section>
+
+      <!-- Membros do Grupo -->
+      <section style="margin-bottom:24px;">
+        <h3 style="font-size:1rem; font-weight:700; color:var(--text-dark); margin-bottom:10px;">Membros do Grupo</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          {% for m in membros %}
+            <div style="display:flex; justify-content:space-between; align-items:center; border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:8px 12px; font-size:0.85rem;">
+              <div>
+                <strong>{{ m.usuario.nome_completo|default:m.usuario.email }}</strong>
+                <span style="font-size:0.75rem; color:var(--text-muted); display:block;">{{ m.get_papel_display }}</span>
+              </div>
+              <span class="step-badge" style="font-size:0.65rem; background:{% if m.status_convite == 'ACEITO' %}#0D4739{% else %}#B45309{% endif %};">
+                {{ m.get_status_convite_display }}
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Convidar Novo Membro -->
+        <form action="{% url 'grupos:convidar' grupo.id %}" method="post" style="margin-top:14px;">
+          {% csrf_token %}
+          <label for="id_email" style="font-size:0.85rem; font-weight:700;">Convidar por E-mail</label>
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            {{ form_convite.email }}
+            <button type="submit" class="btn-secondary btn-sm" style="flex-shrink:0;">Convidar</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Histórico de Notificações Recebidas -->
+      {% if notificacoes %}
+        <section>
+          <h3 style="font-size:1rem; font-weight:700; color:var(--text-dark); margin-bottom:10px;">Avisos Recentes</h3>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            {% for n in notificacoes %}
+              <div style="background:var(--bg-main); border-radius:var(--radius-sm); padding:8px 12px; font-size:0.8rem;">
+                <strong>{{ n.mensagem }}</strong>
+                <span style="display:block; color:var(--text-muted); font-size:0.7rem;">{{ n.criado_em|date:"d/m/Y H:i" }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<script>
+function capturarPosicaoParaCompartilhar(e) {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      document.getElementById('comp-lat').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('comp-lng').value = pos.coords.longitude.toFixed(6);
+      document.getElementById('form-compartilhar').submit();
+    }, function () {
+      // Envia mesmo sem lat/lng se der erro
+      document.getElementById('form-compartilhar').submit();
+    });
+    e.preventDefault();
+  }
+}
+</script>
+{% endblock %}

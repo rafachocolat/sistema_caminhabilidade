@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Alertas de Irregularidade · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+    <div class="prototype-card">
+      <div class="card-handle" aria-hidden="true"></div>
+
+      <div class="form-header-box" style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <span class="form-tag">COLABORAÇÃO URBANA</span>
+          <h1 class="form-title">Alertas de Calçadas</h1>
+          <p class="form-desc">Consulte e ajude a mapear problemas de caminhabilidade na sua região.</p>
+        </div>
+        <a href="{% url 'alertas:criar' %}" class="btn-primary btn-sm" style="width:auto; padding:8px 14px; text-decoration:none;">+ Novo</a>
+      </div>
+
+      <!-- Filtros -->
+      <form method="get" action="{% url 'alertas:lista' %}" style="margin-bottom:20px;">
+        <div class="form-group">
+          <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar por rua ou bairro..." class="form-input no-icon">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <select name="tipo" class="form-select" onchange="this.form.submit()">
+              <option value="">Todos os tipos</option>
+              {% for key, val in tipos %}
+                <option value="{{ key }}" {% if tipo_selecionado == key %}selected{% endif %}>{{ val }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <select name="situacao" class="form-select" onchange="this.form.submit()">
+              <option value="">Todas as situações</option>
+              {% for key, val in situacoes %}
+                <option value="{{ key }}" {% if situacao_selecionada == key %}selected{% endif %}>{{ val }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </form>
+
+      <!-- Lista de Alertas -->
+      <div class="alert-cards-list">
+        {% if alertas %}
+          {% for alerta in alertas %}
+            <a href="{% url 'alertas:detalhe' alerta.id %}" class="alert-item-card">
+              <div class="alert-item-left">
+                <div class="alert-icon-square {% if alerta.tipo == 'BURACO' or alerta.tipo == 'AUSENCIA_RAMPA' %}danger{% elif alerta.tipo == 'CALCADA_QUEBRADA' or alerta.tipo == 'DEGRAU' %}warning{% else %}success{% endif %}">
+                  {% if alerta.tipo == 'BURACO' or alerta.tipo == 'CALCADA_QUEBRADA' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:22px; height:22px;">
+                      <polyline points="2 12 7 12 10 7 14 17 17 12 22 12"></polyline>
+                    </svg>
+                  {% else %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:22px; height:22px;">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="8" x2="12" y2="12"></line>
+                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                  {% endif %}
+                </div>
+                <div class="alert-item-info">
+                  <h4>{{ alerta.get_tipo_display }}</h4>
+                  <p>{{ alerta.endereco_referencia|default:"Localização no mapa" }}</p>
+                  <span class="alert-status-note {% if alerta.situacao == 'ATIVO' %}amber{% else %}green{% endif %}">
+                    {{ alerta.get_situacao_display }} · {{ alerta.idade_formatada }}
+                  </span>
+                </div>
+              </div>
+              <span class="alert-item-arrow">&rsaquo;</span>
+            </a>
+          {% endfor %}
+        {% else %}
+          <div style="text-align:center; padding:32px 0; color:var(--text-muted);">
+            <p>Nenhum alerta encontrado com os filtros selecionados.</p>
+            <a href="{% url 'alertas:criar' %}" class="btn-primary btn-sm" style="display:inline-flex; width:auto; margin-top:12px;">Registrar Primeiro Alerta</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

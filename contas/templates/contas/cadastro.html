@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Criar Conta · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+    <!-- Meta cabeçalho do protótipo -->
+    <div class="prototype-meta">
+      <div class="prototype-title-small">PROTÓTIPO MOBILE</div>
+      <h1 class="prototype-heading">Sistema de Caminhabilidade</h1>
+      <p class="prototype-sub">Cadastro, Login e Logout · 3 telas</p>
+      <div class="step-badge">
+        <span>01</span>
+        <span>CADASTRO DE CONTA</span>
+      </div>
+    </div>
+
+    <!-- Card Principal do Formulário -->
+    <section class="prototype-card" aria-labelledby="cadastro-heading">
+      <div class="card-handle" aria-hidden="true"></div>
+
+      <!-- Identidade visual do app -->
+      <div class="card-brand-header">
+        <div class="card-brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z"/>
+          </svg>
+        </div>
+        <div class="card-brand-text">
+          <h2>Caminhabilidade</h2>
+          <p>Rotas mais acessíveis para todos</p>
+        </div>
+      </div>
+
+      <div class="form-header-box">
+        <span class="form-tag">CADASTRO DE CONTA</span>
+        <h3 id="cadastro-heading" class="form-title">Criar sua conta</h3>
+        <p class="form-desc">Conte um pouco sobre você para personalizarmos sua experiência.</p>
+      </div>
+
+      <!-- Formulário de Cadastro (RF001 / RNF002) -->
+      <form method="post" action="{% url 'contas:cadastro' %}" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="message-box error" role="alert">
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <!-- Nome completo -->
+        <div class="form-group">
+          <label for="id_nome_completo">{{ form.nome_completo.label }}</label>
+          <div class="input-with-icon">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            {{ form.nome_completo }}
+          </div>
+          {% if form.nome_completo.errors %}
+            <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.nome_completo.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- E-mail -->
+        <div class="form-group">
+          <label for="id_email">{{ form.email.label }}</label>
+          <div class="input-with-icon">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            {{ form.email }}
+          </div>
+          {% if form.email.errors %}
+            <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.email.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Senha e Confirmação -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="id_senha">{{ form.senha.label }}</label>
+            <div class="input-with-icon">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              {{ form.senha }}
+            </div>
+            {% if form.senha.errors %}
+              <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.senha.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="id_confirmar_senha">{{ form.confirmar_senha.label }}</label>
+            <div class="input-with-icon">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              {{ form.confirmar_senha }}
+            </div>
+            {% if form.confirmar_senha.errors %}
+              <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.confirmar_senha.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Deficiência Física (Opcional) -->
+        <fieldset class="form-group" style="border:none;">
+          <legend style="display:flex; justify-content:space-between; width:100%; font-weight:700; font-size:0.9rem; color:var(--text-dark);">
+            <span>Deficiência física</span>
+            <span class="label-badge-optional">OPCIONAL</span>
+          </legend>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin: 2px 0 8px 0;">Selecione a opção que melhor representa você.</p>
+
+          <div class="chips-group">
+            {% for choice in form.deficiencia_fisica %}
+              <label class="chip-label {% if choice.is_checked %}active{% endif %}">
+                {{ choice.tag }}
+                <span>{{ choice.choice_label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <!-- Descreva, se quiser -->
+        <div class="form-group">
+          <label for="id_descricao_deficiencia">
+            <span>Descreva, se quiser</span>
+            <span class="label-badge-optional">OPCIONAL</span>
+          </label>
+          {{ form.descricao_deficiencia }}
+        </div>
+
+        <!-- Preferências de Acessibilidade -->
+        <fieldset class="form-group" style="border:none;">
+          <legend style="font-weight:700; font-size:0.95rem; color:var(--text-dark);">Preferências de acessibilidade</legend>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin: 2px 0 10px 0;">Marque tudo o que é importante para suas rotas.</p>
+
+          <label class="checkbox-card">
+            {{ form.evitar_degraus }}
+            <span>Evitar degraus</span>
+          </label>
+
+          <label class="checkbox-card">
+            {{ form.precisar_rampas }}
+            <span>Precisar de rampas</span>
+          </label>
+
+          <label class="checkbox-card">
+            {{ form.encontrar_locais_descanso }}
+            <span>Encontrar locais de descanso</span>
+          </label>
+        </fieldset>
+
+        <!-- Banner de Privacidade e Proteção de Dados (LGPD) -->
+        <div class="privacy-banner" role="note">
+          <svg class="privacy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <div class="privacy-text">
+            <strong>Seus dados estão protegidos.</strong> Usaremos essas informações apenas para tornar suas rotas mais acessíveis. Você poderá alterá-las quando quiser.
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Criar conta</button>
+      </form>
+
+      <div class="auth-footer-links">
+        Já possui uma conta? <a href="{% url 'contas:entrar' %}">Entrar</a>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

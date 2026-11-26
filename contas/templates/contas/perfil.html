@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Perfil de Acessibilidade · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+    <section class="prototype-card" aria-labelledby="perfil-heading">
+      <div class="card-handle" aria-hidden="true"></div>
+
+      <div class="form-header-box">
+        <span class="form-tag">PREFERÊNCIAS DE MOBILIDADE</span>
+        <h1 id="perfil-heading" class="form-title">Perfil de Acessibilidade</h1>
+        <p class="form-desc">Defina suas necessidades para calcularmos trajetos e mapas adaptados a você.</p>
+      </div>
+
+      <form method="post" action="{% url 'contas:perfil' %}">
+        {% csrf_token %}
+
+        <fieldset class="form-group" style="border:none;">
+          <legend style="font-weight:700; font-size:0.95rem; color:var(--text-dark); margin-bottom:8px;">Filtros de rota padrão</legend>
+
+          <label class="checkbox-card">
+            {{ form.evitar_degraus }}
+            <span>Evitar degraus</span>
+          </label>
+
+          <label class="checkbox-card">
+            {{ form.precisar_rampas }}
+            <span>Precisar de rampas</span>
+          </label>
+
+          <label class="checkbox-card">
+            {{ form.encontrar_locais_descanso }}
+            <span>Encontrar locais de descanso</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="form-group" style="border:none;">
+          <legend style="font-weight:700; font-size:0.9rem; color:var(--text-dark);">
+            <span>Deficiência física</span>
+            <span class="label-badge-optional">OPCIONAL</span>
+          </legend>
+          <div class="chips-group">
+            {% for choice in form.deficiencia_fisica %}
+              <label class="chip-label {% if choice.is_checked %}active{% endif %}">
+                {{ choice.tag }}
+                <span>{{ choice.choice_label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="form-group">
+          <label for="id_descricao_deficiencia">
+            <span>Descrição específica</span>
+            <span class="label-badge-optional">OPCIONAL</span>
+          </label>
+          {{ form.descricao_deficiencia }}
+        </div>
+
+        <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:16px;">
+          Última atualização registrada: {{ perfil.atualizado_em|date:"d/m/Y H:i" }}
+        </p>
+
+        <button type="submit" class="btn-primary">Salvar Preferências</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

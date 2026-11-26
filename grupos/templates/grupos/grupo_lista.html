@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Grupos de Confiança · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+    <div class="prototype-card">
+      <div class="card-handle" aria-hidden="true"></div>
+
+      <div class="form-header-box">
+        <span class="form-tag">REDE DE APOIO</span>
+        <h1 class="form-title">Grupos de Confiança</h1>
+        <p class="form-desc">Compartilhe voluntariamente sua localização com familiares ou cuidadores durante trajetos a pé.</p>
+      </div>
+
+      <!-- Criar Novo Grupo -->
+      <form method="post" action="{% url 'grupos:criar' %}" style="margin-bottom:24px; background:var(--bg-main); padding:16px; border-radius:var(--radius-md);">
+        {% csrf_token %}
+        <strong style="display:block; font-size:0.95rem; margin-bottom:10px; color:var(--text-dark);">+ Criar Novo Grupo</strong>
+        <div class="form-group">
+          <label for="id_nome">{{ form_novo.nome.label }}</label>
+          {{ form_novo.nome }}
+        </div>
+        <div class="form-group">
+          <label for="id_descricao">{{ form_novo.descricao.label }}</label>
+          {{ form_novo.descricao }}
+        </div>
+        <button type="submit" class="btn-primary btn-sm">Criar Grupo</button>
+      </form>
+
+      <!-- Entrar em Grupo com Código -->
+      <form method="post" action="{% url 'grupos:entrar_codigo' %}" style="margin-bottom:24px;">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="id_codigo">Possui um código de convite?</label>
+          <div style="display:flex; gap:8px;">
+            {{ form_codigo.codigo }}
+            <button type="submit" class="btn-secondary btn-sm" style="flex-shrink:0;">Entrar</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Meus Grupos -->
+      <h2 style="font-size:1.1rem; font-weight:700; color:var(--text-dark); margin-bottom:12px;">Seus Grupos Ativos</h2>
+      {% if grupos %}
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          {% for grupo in grupos %}
+            <a href="{% url 'grupos:detalhe' grupo.id %}" class="alert-item-card">
+              <div class="alert-item-left">
+                <div class="alert-icon-square success">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:22px; height:22px;">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </div>
+                <div class="alert-item-info">
+                  <h4>{{ grupo.nome }}</h4>
+                  <p>{{ grupo.descricao|default:"Grupo de proteção e acompanhamento" }}</p>
+                  <span class="alert-status-note green">Código: {{ grupo.codigo_acesso }}</span>
+                </div>
+              </div>
+              <span class="alert-item-arrow">&rsaquo;</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="text-align:center; padding:20px 0; color:var(--text-muted); font-size:0.85rem;">
+          Você ainda não faz parte de nenhum grupo. Crie um grupo ou use um código para entrar.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

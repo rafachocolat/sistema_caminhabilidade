@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Ponto de Apoio · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+    <section class="prototype-card" aria-labelledby="form-ponto-heading">
+      <div class="card-handle" aria-hidden="true"></div>
+
+      <div class="form-header-box">
+        <span class="form-tag">NOVO PONTO</span>
+        <h1 id="form-ponto-heading" class="form-title">Cadastrar Ponto de Apoio</h1>
+        <p class="form-desc">Cadastre bancos, sombras, bebedouros e áreas de repouso acessíveis.</p>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label for="id_categoria">{{ form.categoria.label }}</label>
+          {{ form.categoria }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_nome">{{ form.nome.label }}</label>
+          {{ form.nome }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_endereco_referencia">{{ form.endereco_referencia.label }}</label>
+          {{ form.endereco_referencia }}
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="id_latitude">{{ form.latitude.label }}</label>
+            {{ form.latitude }}
+          </div>
+          <div class="form-group">
+            <label for="id_longitude">{{ form.longitude.label }}</label>
+            {{ form.longitude }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="id_descricao">{{ form.descricao.label }}</label>
+          {{ form.descricao }}
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top:10px;">Salvar Ponto de Apoio</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

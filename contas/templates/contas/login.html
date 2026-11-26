@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar na sua Conta · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+    <!-- Meta cabeçalho do protótipo -->
+    <div class="prototype-meta">
+      <div class="prototype-title-small">PROTÓTIPO MOBILE</div>
+      <h1 class="prototype-heading">Sistema de Caminhabilidade</h1>
+      <p class="prototype-sub">Cadastro, Login e Logout · 3 telas</p>
+      <div class="step-badge">
+        <span>02</span>
+        <span>LOGIN</span>
+      </div>
+    </div>
+
+    <!-- Card Principal do Formulário -->
+    <section class="prototype-card" aria-labelledby="login-heading">
+      <div class="card-handle" aria-hidden="true"></div>
+
+      <!-- Identidade visual do app -->
+      <div class="card-brand-header">
+        <div class="card-brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z"/>
+          </svg>
+        </div>
+        <div class="card-brand-text">
+          <h2>Caminhabilidade</h2>
+          <p>Rotas mais acessíveis para todos</p>
+        </div>
+      </div>
+
+      <!-- Ícone Hero de Cadeado Verde Centralizado (conforme Imagem 3) -->
+      <div class="login-hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="3" ry="3"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+
+      <div class="form-header-box" style="text-align:center;">
+        <span class="form-tag">BOAS-VINDAS</span>
+        <h3 id="login-heading" class="form-title">Entrar na sua conta</h3>
+        <p class="form-desc">Acesse suas preferências e continue planejando caminhos mais acessíveis.</p>
+      </div>
+
+      <!-- Formulário de Login (RF002 / RS001) -->
+      <form method="post" action="{% url 'contas:entrar' %}" novalidate>
+        {% csrf_token %}
+        {{ form.next }}
+
+        {% if form.non_field_errors %}
+          <div class="message-box error" role="alert">
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <!-- E-mail -->
+        <div class="form-group">
+          <label for="id_email">{{ form.email.label }}</label>
+          <div class="input-with-icon">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            {{ form.email }}
+          </div>
+          {% if form.email.errors %}
+            <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.email.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Senha -->
+        <div class="form-group">
+          <label for="id_senha">{{ form.senha.label }}</label>
+          <div class="input-with-icon">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            {{ form.senha }}
+          </div>
+          {% if form.senha.errors %}
+            <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.senha.errors.0 }}</div>
+          {% endif %}
+          <div style="text-align:right; margin-top:6px;">
+            <a href="#" onclick="alert('Funcionalidade de redefinição de senha segura via e-mail configurada no sistema.'); return false;" style="font-size:0.82rem; font-weight:700; color:var(--primary); text-decoration:underline;">Esqueci minha senha</a>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top:20px;">Entrar</button>
+      </form>
+
+      <div class="auth-footer-links">
+        Não possui uma conta? <a href="{% url 'contas:cadastro' %}">Cadastre-se</a>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

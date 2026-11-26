@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} · Sistema de Caminhabilidade{% endblock %}
+
+{% block content %}
+<div class="mobile-frame-wrapper">
+  <div class="mobile-container">
+    <section class="prototype-card" aria-labelledby="form-alerta-heading">
+      <div class="card-handle" aria-hidden="true"></div>
+
+      <div class="form-header-box">
+        <span class="form-tag">REGISTRO DE PROBLEMA</span>
+        <h1 id="form-alerta-heading" class="form-title">{{ titulo }}</h1>
+        <p class="form-desc">Informe os dados da irregularidade para alertar pedestres e cadeirantes.</p>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="message-box error" role="alert">
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="form-group">
+          <label for="id_tipo">{{ form.tipo.label }}</label>
+          {{ form.tipo }}
+          {% if form.tipo.errors %}
+            <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.tipo.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="id_endereco_referencia">{{ form.endereco_referencia.label }}</label>
+          {{ form.endereco_referencia }}
+          {% if form.endereco_referencia.errors %}
+            <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.endereco_referencia.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="id_latitude">{{ form.latitude.label }}</label>
+            {{ form.latitude }}
+            {% if form.latitude.errors %}
+              <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.latitude.errors.0 }}</div>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label for="id_longitude">{{ form.longitude.label }}</label>
+            {{ form.longitude }}
+            {% if form.longitude.errors %}
+              <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.longitude.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <button type="button" class="btn-secondary btn-sm" onclick="obterPosicaoAtual()" style="width:auto; padding:6px 12px;">
+            🎯 Usar Minha Posição GPS Atual
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="id_descricao">{{ form.descricao.label }}</label>
+          {{ form.descricao }}
+          {% if form.descricao.errors %}
+            <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.descricao.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="id_foto">{{ form.foto.label }}</label>
+          {{ form.foto }}
+          <small style="display:block; color:var(--text-muted); font-size:0.75rem; margin-top:4px;">Formatos: JPG, PNG, WEBP (máx. 5MB).</small>
+          {% if form.foto.errors %}
+            <div style="color:var(--danger); font-size:0.8rem; margin-top:4px;">{{ form.foto.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top:10px;">{{ botao_texto }}</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<script>
+function obterPosicaoAtual() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      document.getElementById('id_latitude').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('id_longitude').value = pos.coords.longitude.toFixed(6);
+    }, function () {
+      alert('Não foi possível obter a sua localização GPS.');
+    });
+  } else {
+    alert('Geolocalização não suportada no seu navegador.');
+  }
+}
+</script>
+{% endblock %}
